@@ -1,0 +1,17 @@
+<nav class="pager" aria-label="Pagination">
+  <button type="button" (click)="goTo(currentPage - 1)" [disabled]="currentPage === 1">Prev</button>
+
+  <ng-container *ngFor="let item of pages">
+    <button
+      *ngIf="item !== '...'"
+      type="button"
+      (click)="onPageClick(item)"
+      [class.active]="item === currentPage"
+    >
+      {{ item }}
+    </button>
+    <span *ngIf="item === '...'" class="dots">...</span>
+  </ng-container>
+
+  <button type="button" (click)="goTo(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
+</nav>

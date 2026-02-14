@@ -1,0 +1,57 @@
+<section class="detail-page" *ngIf="!loading && movie; else loadingOrError">
+  <button class="back-btn" type="button" (click)="goBack()">← กลับหน้าผลการค้นหา</button>
+
+  <article class="movie-shell">
+    <div class="poster" [class.no-poster]="movie.Poster === 'N/A'">
+      <img *ngIf="movie.Poster !== 'N/A'" [src]="movie.Poster" [alt]="movie.Title" />
+      <span *ngIf="movie.Poster === 'N/A'">{{ movie.Title }}</span>
+    </div>
+
+    <div class="info">
+      <p class="meta-line">{{ movie.Year }} · {{ movie.Rated }} · {{ movie.Runtime }}</p>
+      <h1>{{ movie.Title }}</h1>
+      <p class="plot">{{ movie.Plot }}</p>
+
+      <div class="chips">
+        <span>IMDb {{ movie.imdbRating }}</span>
+        <span>{{ movie.Genre }}</span>
+        <span>{{ movie.Country }}</span>
+      </div>
+
+      <dl>
+        <div>
+          <dt>Director</dt>
+          <dd>{{ movie.Director }}</dd>
+        </div>
+        <div>
+          <dt>Writer</dt>
+          <dd>{{ movie.Writer }}</dd>
+        </div>
+        <div>
+          <dt>Actors</dt>
+          <dd>{{ movie.Actors }}</dd>
+        </div>
+        <div>
+          <dt>Awards</dt>
+          <dd>{{ movie.Awards }}</dd>
+        </div>
+        <div>
+          <dt>Box Office</dt>
+          <dd>{{ movie.BoxOffice }}</dd>
+        </div>
+        <div>
+          <dt>IMDb ID</dt>
+          <dd>{{ movie.imdbID }}</dd>
+        </div>
+      </dl>
+    </div>
+  </article>
+</section>
+
+<ng-template #loadingOrError>
+  <section class="feedback" *ngIf="loading">กำลังโหลดข้อมูลภาพยนตร์...</section>
+  <section class="feedback error" *ngIf="!loading && error">
+    {{ error }}
+    <button type="button" class="inline-btn" (click)="goBack()">กลับ</button>
+  </section>
+</ng-template>

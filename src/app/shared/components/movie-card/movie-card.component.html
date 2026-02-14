@@ -1,0 +1,11 @@
+<a class="card" [routerLink]="['/movie', movie.imdbID]" [queryParams]="{ returnTo: returnTo }">
+  <div class="poster" [class.no-poster]="movie.Poster === 'N/A'">
+    <img *ngIf="movie.Poster !== 'N/A'" [src]="movie.Poster" [alt]="movie.Title" loading="lazy" />
+    <span *ngIf="movie.Poster === 'N/A'">{{ movie.Title }}</span>
+  </div>
+
+  <div class="content">
+    <h3>{{ movie.Title }}</h3>
+    <p>{{ movie.Year }} · {{ movie.imdbID }}</p>
+  </div>
+</a>
