@@ -1,71 +1,60 @@
-<section class="hero-panel">
-  <div class="hero-text">
-    <p class="eyebrow">OMDb API Frontend Mock</p>
-    <h1>ค้นหาข้อมูลภาพยนตร์แบบ IMDb Experience</h1>
-    <p class="sub">UI จำลองสไตล์ IMDb พร้อมโครงสร้างการเรียก API จริง แต่ใช้ข้อมูล mock ใน frontend</p>
+<section class="home-stage" aria-label="Featured movies">
+  <article class="hero-panel" *ngIf="featuredMovie as hero; else heroFallback">
+    <img *ngIf="hero.Poster !== 'N/A'" class="hero-backdrop" [src]="hero.Poster" [alt]="hero.Title" />
+    <div *ngIf="hero.Poster === 'N/A'" class="hero-backdrop no-image"></div>
+    <div class="hero-overlay"></div>
+
+    <button class="nav-arrow left" type="button" aria-label="Previous feature" (click)="prevHero()">&lt;</button>
+    <button class="nav-arrow right" type="button" aria-label="Next feature" (click)="nextHero()">&gt;</button>
+
+    <div class="hero-content">
+      <div class="hero-text">
+        <h1>{{ hero.Title }}</h1>
+        <p>{{ hero.Year }} · {{ hero.Type }} · {{ hero.imdbID }}</p>
+      </div>
+      <button class="hero-open" type="button" (click)="goToMovie(hero)">ดูรายละเอียด</button>
+    </div>
+  </article>
+
+  <ng-template #heroFallback>
+    <article class="hero-panel fallback">
+      <div class="hero-fallback-text" *ngIf="showcaseLoading">กำลังโหลดข้อมูลแบนเนอร์...</div>
+      <div class="hero-fallback-text error" *ngIf="!showcaseLoading">{{ showcaseError }}</div>
+    </article>
+  </ng-template>
+
+  <aside class="up-next">
+    <h2>Up next</h2>
+
+    <article class="up-item" *ngFor="let item of upNextMovies; trackBy: trackByImdbId" (click)="pinHero(item)">
+      <img *ngIf="item.Poster !== 'N/A'" [src]="item.Poster" [alt]="item.Title" />
+      <div *ngIf="item.Poster === 'N/A'" class="up-poster-fallback">No Poster</div>
+
+      <div class="up-body">
+        <h3>{{ item.Title }}</h3>
+        <p>{{ item.Year }} · {{ item.imdbID }}</p>
+        <button class="up-open" type="button" (click)="goToMovie(item); $event.stopPropagation()">ดูรายละเอียด</button>
+      </div>
+    </article>
+  </aside>
+</section>
+
+<section class="home-list" *ngIf="homeMovies.length">
+  <header class="list-head">
+    <h2>Movies For You</h2>
+    <p>รายการหนังจาก OMDb API</p>
+  </header>
+
+  <div class="movie-grid">
+    <app-movie-card
+      *ngFor="let movie of homeMovies; trackBy: trackByImdbId"
+      [movie]="movie"
+      [returnTo]="'/'"
+    ></app-movie-card>
   </div>
-
-  <form class="search-form" (ngSubmit)="onSearch()">
-    <label class="field">
-      <span>ค้นหาจาก</span>
-      <select name="searchMode" [(ngModel)]="searchMode" aria-label="Search type">
-        <option *ngFor="let mode of searchModes" [ngValue]="mode.value">{{ mode.label }}</option>
-      </select>
-    </label>
-
-    <label class="field field-grow">
-      <span>คำค้นหา</span>
-      <input
-        name="query"
-        [(ngModel)]="query"
-        type="text"
-        [placeholder]="queryPlaceholder"
-        autocomplete="off"
-      />
-    </label>
-
-    <button type="submit" class="search-btn">Search</button>
-  </form>
 </section>
 
-<section class="result-head" *ngIf="query.trim()">
-  <p *ngIf="!isLoading && !error">
-    ผลลัพธ์ <strong>{{ totalResults }}</strong> รายการ
-    <span class="muted">(หน้า {{ page }})</span>
-  </p>
-  <p *ngIf="isLoading" class="muted">กำลังค้นหา...</p>
-  <p *ngIf="error" class="error">{{ error }}</p>
+<section class="empty-state" *ngIf="!showcaseLoading && !homeMovies.length">
+  <h2>ยังไม่สามารถโหลดรายการหนังได้</h2>
+  <p>ลองรีเฟรชหน้า หรือเช็กสถานะ OMDb API key</p>
 </section>
-
-<app-pagination
-  *ngIf="!isLoading && !error && totalResults > pageSize"
-  [currentPage]="page"
-  [totalResults]="totalResults"
-  [pageSize]="pageSize"
-  (pageChange)="onChangePage($event)"
-></app-pagination>
-
-<section class="result-grid" *ngIf="!isLoading && !error && movies.length">
-  <app-movie-card
-    *ngFor="let movie of movies; trackBy: trackByImdbId"
-    [movie]="movie"
-    [returnTo]="returnTo"
-  ></app-movie-card>
-</section>
-
-<section class="loading-grid" *ngIf="isLoading">
-  <div class="loading-card" *ngFor="let item of [1,2,3,4,5,6,7,8,9,10]"></div>
-</section>
-
-<section class="empty-state" *ngIf="!query.trim()">
-  <h2>ลองค้นหาหนังเรื่องโปรดของคุณ</h2>
-  <p>ตัวอย่าง: <code>dark</code>, <code>Inception</code>, <code>tt0111161</code></p>
-</section>
-
-<app-pagination
-  *ngIf="!isLoading && !error && totalResults > pageSize"
-  [currentPage]="page"
-  [totalResults]="totalResults"
-  [pageSize]="pageSize"
-  (pageChange)="onChangePage($event)"
-></app-pagination>

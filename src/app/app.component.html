@@ -1,8 +1,35 @@
-<header class="topbar">
-  <a routerLink="/" class="brand" aria-label="Go to home">
-    <span class="brand-badge">IMDb</span>
-    <span class="brand-title">Movie Explorer</span>
-  </a>
+<header class="imdb-nav">
+  <div class="nav-inner">
+    <a routerLink="/" class="logo" aria-label="IMDb home">
+      <span>IMDb</span>
+    </a>
+
+    <button class="menu-btn" type="button" aria-label="Menu">
+      <span class="menu-icon">|||</span>
+      <span>Menu</span>
+    </button>
+
+    <form class="nav-search" (ngSubmit)="onTopSearch()">
+      <input
+        name="topSearchQuery"
+        type="text"
+        [(ngModel)]="topSearchQuery"
+        placeholder="Search IMDb by title, partial title, or IMDb ID (tt...)"
+        autocomplete="off"
+      />
+
+      <button type="submit" class="search-btn" aria-label="Search">
+        Go
+      </button>
+    </form>
+
+    <nav class="actions">
+      <a href="#" class="pro" (click)="preventDefault($event)">IMDbPro</a>
+      <a href="#" (click)="preventDefault($event)">Watchlist</a>
+      <span>Sign in</span>
+      <span>EN v</span>
+    </nav>
+  </div>
 </header>
 
 <main class="page-shell">
@@ -11,5 +38,5 @@
 
 <div class="backend-float" aria-live="polite">
   <span class="dot" aria-hidden="true"></span>
-  Mock OMDb Gateway: connected · {{ apiBaseUrl }}
+  Live OMDb API · {{ apiBaseUrl }}
 </div>

@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { OmdbMockApiService } from '../../core/services/omdb-mock-api.service';
+import { OmdbApiService } from '../../core/services/omdb-api.service';
 import { MovieDetail } from '../../core/models/movie.model';
 
 @Component({
@@ -19,7 +19,7 @@ export class MovieDetailComponent {
 
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly omdb = inject(OmdbMockApiService);
+  private readonly omdb = inject(OmdbApiService);
   private readonly destroyRef = inject(DestroyRef);
 
   constructor() {

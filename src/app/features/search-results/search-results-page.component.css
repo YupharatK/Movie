@@ -1,0 +1,81 @@
+.results-shell {
+  background: #0b0b0d;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.results-head h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.results-head p {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+
+.result-head {
+  margin-top: 14px;
+}
+
+.result-head p {
+  margin: 0;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.error {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.result-grid,
+.loading-grid {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 14px;
+}
+
+.loading-card {
+  height: 310px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(90deg, #18181c 25%, #232329 50%, #18181c 75%);
+  background-size: 250% 100%;
+  animation: shimmer 1.2s infinite linear;
+}
+
+@keyframes shimmer {
+  100% {
+    background-position: -250% 0;
+  }
+}
+
+.empty-state {
+  margin-top: 14px;
+  border: 1px dashed rgba(255, 255, 255, 0.28);
+  border-radius: 12px;
+  text-align: center;
+  padding: 24px 18px;
+  color: #ceced4;
+}
+
+.empty-state h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.empty-state p {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+.empty-state code {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  padding: 2px 6px;
+}

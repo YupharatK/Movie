@@ -29,7 +29,7 @@ export interface MovieDetail extends MovieSummary {
 
 export interface OmdbSearchRequest {
   query: string;
-  mode: SearchMode;
+  mode?: SearchMode;
   page: number;
 }
 

@@ -1,98 +1,85 @@
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { OmdbMockApiService } from '../../core/services/omdb-mock-api.service';
-import { MovieSummary, SearchMode } from '../../core/models/movie.model';
+import { OmdbApiService } from '../../core/services/omdb-api.service';
+import { MovieSummary } from '../../core/models/movie.model';
 import { MovieCardComponent } from '../../shared/components/movie-card/movie-card.component';
-import { PaginationComponent } from '../../shared/components/pagination/pagination.component';
 
 @Component({
   selector: 'app-search-page',
-  imports: [CommonModule, FormsModule, MovieCardComponent, PaginationComponent],
+  imports: [CommonModule, MovieCardComponent],
   templateUrl: './search-page.component.html',
   styleUrl: './search-page.component.css'
 })
 export class SearchPageComponent {
-  query = '';
-  searchMode: SearchMode = 'partial';
-  isLoading = false;
-  error = '';
-  movies: MovieSummary[] = [];
-  totalResults = 0;
-  page = 1;
-  readonly pageSize = 10;
-  returnTo = '/';
+  showcaseLoading = true;
+  showcaseError = '';
+  showcaseMovies: MovieSummary[] = [];
+  heroIndex = 0;
 
-  readonly searchModes: { value: SearchMode; label: string; helper: string }[] = [
-    { value: 'partial', label: 'บางส่วนของชื่อเรื่อง', helper: 'เช่น dark, godfather, dune' },
-    { value: 'title', label: 'ชื่อเรื่องแบบตรงตัว', helper: 'เช่น Inception' },
-    { value: 'imdb', label: 'รหัส IMDb', helper: 'เช่น tt1375666' }
-  ];
-
-  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly omdb = inject(OmdbMockApiService);
+  private readonly omdb = inject(OmdbApiService);
   private readonly destroyRef = inject(DestroyRef);
-  private lastRequestId = 0;
 
   constructor() {
-    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      const q = params.get('q')?.trim() ?? '';
-      const modeParam = params.get('mode');
-      const requestedPage = Number(params.get('page') ?? 1);
-
-      if (modeParam === 'title' || modeParam === 'partial' || modeParam === 'imdb') {
-        this.searchMode = modeParam;
-      } else {
-        this.searchMode = 'partial';
-      }
-
-      this.query = q;
-      this.page = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
-      this.returnTo = this.router.url;
-
-      if (!q) {
-        this.lastRequestId += 1;
-        this.movies = [];
-        this.totalResults = 0;
-        this.error = '';
-        this.isLoading = false;
-        return;
-      }
-
-      this.fetchResults();
-    });
+    this.loadShowcase();
   }
 
-  onSearch(): void {
-    const q = this.query.trim();
+  get featuredMovie(): MovieSummary | null {
+    if (!this.showcaseMovies.length) {
+      return null;
+    }
 
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: {
-        q: q || null,
-        mode: q ? this.searchMode : null,
-        page: q ? 1 : null
-      },
-      queryParamsHandling: ''
-    });
+    return this.showcaseMovies[this.heroIndex];
   }
 
-  onChangePage(nextPage: number): void {
-    if (nextPage === this.page) {
+  get upNextMovies(): MovieSummary[] {
+    const total = this.showcaseMovies.length;
+    if (total <= 1) {
+      return [];
+    }
+
+    const maxItems = Math.min(4, total - 1);
+    return Array.from({ length: maxItems }, (_, idx) => this.showcaseMovies[(this.heroIndex + idx + 1) % total]);
+  }
+
+  get homeMovies(): MovieSummary[] {
+    return this.showcaseMovies.slice(0, 12);
+  }
+
+  nextHero(): void {
+    if (!this.showcaseMovies.length) {
       return;
     }
 
-    this.router.navigate([], {
-      relativeTo: this.route,
+    this.heroIndex = (this.heroIndex + 1) % this.showcaseMovies.length;
+  }
+
+  prevHero(): void {
+    if (!this.showcaseMovies.length) {
+      return;
+    }
+
+    this.heroIndex = (this.heroIndex - 1 + this.showcaseMovies.length) % this.showcaseMovies.length;
+  }
+
+  pinHero(movie: MovieSummary): void {
+    const index = this.showcaseMovies.findIndex((item) => item.imdbID === movie.imdbID);
+    if (index >= 0) {
+      this.heroIndex = index;
+    }
+  }
+
+  goToMovie(movie: MovieSummary | null): void {
+    if (!movie) {
+      return;
+    }
+
+    void this.router.navigate(['/movie', movie.imdbID], {
       queryParams: {
-        q: this.query.trim(),
-        mode: this.searchMode,
-        page: nextPage
-      },
-      queryParamsHandling: ''
+        returnTo: '/'
+      }
     });
   }
 
@@ -100,43 +87,21 @@ export class SearchPageComponent {
     return movie.imdbID;
   }
 
-  get queryPlaceholder(): string {
-    return this.searchModes.find((mode) => mode.value === this.searchMode)?.helper ?? '';
-  }
-
-  private fetchResults(): void {
-    this.isLoading = true;
-    this.error = '';
-    const requestId = ++this.lastRequestId;
+  private loadShowcase(): void {
+    this.showcaseLoading = true;
+    this.showcaseError = '';
 
     this.omdb
-      .searchMovies({
-        query: this.query,
-        mode: this.searchMode,
-        page: this.page
-      })
+      .getShowcaseMovies()
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((res) => {
-        if (requestId !== this.lastRequestId) {
-          return;
+      .subscribe((list) => {
+        this.showcaseLoading = false;
+        this.showcaseMovies = list.filter((movie) => movie.imdbID !== 'N/A');
+        this.heroIndex = 0;
+
+        if (!this.showcaseMovies.length) {
+          this.showcaseError = 'ไม่สามารถโหลดข้อมูลจาก OMDb API ได้';
         }
-
-        this.isLoading = false;
-
-        if (res.currentPage !== this.page) {
-          this.onChangePage(res.currentPage);
-          return;
-        }
-
-        if (res.Response === 'False') {
-          this.movies = [];
-          this.totalResults = 0;
-          this.error = res.Error ?? 'เกิดข้อผิดพลาดในการค้นหา';
-          return;
-        }
-
-        this.movies = res.Search;
-        this.totalResults = Number(res.totalResults);
       });
   }
 }
